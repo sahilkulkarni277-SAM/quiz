@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Quiz</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 750px; margin: 20px auto; padding: 10px; background: #f4f6f9; }
+    .box { background: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .case { background: #eef6ff; padding: 12px; border-left: 4px solid #0066cc; margin-bottom: 12px; }
+    button { display: block; width: 100%; text-align: left; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 5px; background: white; cursor: pointer; font-size: 15px; }
+    button:hover { background: #f0f0f0; }
+    .right { background: #d4edda !important; border-color: #28a745; font-weight: bold; }
+    .wrong { background: #f8d7da !important; border-color: #dc3545; }
+    .ans { display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Practice Quiz</h1>
+  <div id="quiz">Loading questions...</div>
+
+  <script>
+    // PASTE YOUR RAW LINK INSIDE THE QUOTES BELOW:
+    const link = 'https://gist.github.com/sahilkulkarni277-SAM/f228e84fa075aaa4dee863f0bc631f86';
+
+    fetch(link)
+      .then(res => res.json())
+      .then(data => {
+        const box = document.getElementById('quiz');
+        box.innerHTML = '';
+
+        (data.standalone || []).forEach((q, i) => box.appendChild(makeQ(q, 'Q' + (i + 1))));
+
+        (data.cases || []).forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'box';
+          div.innerHTML = `<h3>${c.title}</h3><div class="case">${c.scenario}</div>`;
+          (c.qs || []).forEach((q, i) => div.appendChild(makeQ(q, 'Case Q' + (i + 1), true)));
+          box.appendChild(div);
+        });
+      });
+
+    function makeQ(item, num, insideCase = false) {
+      const wrap = document.createElement('div');
+      if (!insideCase) wrap.className = 'box';
+      wrap.innerHTML = `<p><b>${num}:</b> ${item.q}</p>`;
+
+      const exp = document.createElement('div');
+      exp.className = 'ans';
+      exp.innerHTML = `<b>Explanation:</b> ${item.e}<br><i>${item.r}</i>`;
+
+      item.o.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.onclick = () => {
+          wrap.querySelectorAll('button').forEach(b => b.disabled = true);
+          if (idx === item.a) btn.classList.add('right');
+          else {
+            btn.classList.add('wrong');
+            wrap.querySelectorAll('button')[item.a].classList.add('right');
+          }
+          exp.style.display = 'block';
+        };
+        wrap.appendChild(btn);
+      });
+      wrap.appendChild(exp);
+      return wrap;
+    }
+  </script>
+</body>
+</html>
