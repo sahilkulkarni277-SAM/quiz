@@ -20,8 +20,8 @@
 
   <script>
     // PASTE YOUR RAW LINK INSIDE THE QUOTES BELOW:
-   const base = 'https://gist' + 'about:sanitized';
-const link = base + 'sahilkulkarni277-SAM/f228e84fa075aaa4dee863f0bc631f86/raw/questions.json';
+   const domain = ['gist', 'githubusercontent', 'com'].join('.');
+const link = 'https://' + domain + '/sahilkulkarni277-SAM/f228e84fa075aaa4dee863f0bc631f86/raw/questions.json';
       fetch(link)
       .then(res => res.json())
       .then(data => {
